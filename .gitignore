@@ -20,6 +20,7 @@ Archive/
 backup_*/
 *.bak
 *.tmp
+*.zip
 
 # Signing & Secrets (NEVER commit)
 *.jks

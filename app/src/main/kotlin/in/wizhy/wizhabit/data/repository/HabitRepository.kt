@@ -32,8 +32,10 @@ import `in`.wizhy.wizhabit.domain.model.ScheduleType
 import `in`.wizhy.wizhabit.domain.model.TodayDashboardState
 import `in`.wizhy.wizhabit.domain.model.TodayHabitItem
 import `in`.wizhy.wizhabit.domain.model.TrackingType
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -163,7 +165,7 @@ class HabitRepository(
                 bestDailyStreak = dailyStreak.bestStreak,
                 isDailyGoalMet = dailyStreak.isTodayQualified,
             )
-        }
+        }.flowOn(Dispatchers.Default)
     }
 
     fun observeHabitDetail(habitId: String, date: LocalDate): Flow<HabitDetailData?> {
@@ -666,7 +668,7 @@ class HabitRepository(
                 yearTotalCompletions = completedCountByDate.filterKeys { it.year == yearMonth.year }.values.sum(),
                 selectedDayHabits = selectedDayItems,
             )
-        }
+        }.flowOn(Dispatchers.Default)
     }
 
     fun observeStatsDashboard(
@@ -710,7 +712,7 @@ class HabitRepository(
                 shieldProtectedDates = protectedDates,
                 firstDayOfWeek = firstDayOfWeek,
             )
-        }
+        }.flowOn(Dispatchers.Default)
     }
 
     fun observeProfileData(
@@ -815,7 +817,7 @@ class HabitRepository(
                 },
                 today = today,
             )
-        }
+        }.flowOn(Dispatchers.Default)
     }
 
     private suspend fun syncGamificationForDate(

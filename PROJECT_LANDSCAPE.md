@@ -9,7 +9,7 @@
 | :--- | :--- |
 | **App Name** | WizHabit Tracker |
 | **Package / Application ID** | `in.wizhy.wizhabit` |
-| **GitHub Repository** | `https://github.com/wizhy-studio/WizHabit-Tracker` |
+| **GitHub Repository** | `https://github.com/wizhy-apps/WizHabit-Tracker` |
 | **Active Branch** | `main` |
 | **Version / SDKs** | `1.0.0` • `minSdk = 26`, `compileSdk = 36`, `targetSdk = 36` |
 | **Status** | In Progress |

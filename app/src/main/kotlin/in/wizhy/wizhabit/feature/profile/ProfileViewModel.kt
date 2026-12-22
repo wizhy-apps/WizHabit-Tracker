@@ -11,8 +11,10 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import java.time.LocalDate
 
@@ -24,11 +26,13 @@ class ProfileViewModel(
 ) : ViewModel() {
 
     val uiState: StateFlow<ProfileScreenData> = preferencesFlow
-        .flatMapLatest { prefs ->
+        .map { prefs -> prefs.resolvedDailyGoalType() to prefs.resolvedFirstDayOfWeek() }
+        .distinctUntilChanged()
+        .flatMapLatest { (dailyGoalType, firstDayOfWeek) ->
             repository.observeProfileData(
                 today = today,
-                dailyGoalType = prefs.resolvedDailyGoalType(),
-                firstDayOfWeek = prefs.resolvedFirstDayOfWeek(),
+                dailyGoalType = dailyGoalType,
+                firstDayOfWeek = firstDayOfWeek,
             )
         }
         .stateIn(

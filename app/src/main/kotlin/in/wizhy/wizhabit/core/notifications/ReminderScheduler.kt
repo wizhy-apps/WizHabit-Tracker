@@ -56,8 +56,9 @@ object ReminderScheduler {
 
     suspend fun rescheduleAllEnabledReminders(context: Context, database: WizHabitDatabase) {
         val enabled = database.reminderDao().getAllEnabled()
+        val habitsById = database.habitDao().getAllOnce().associateBy { it.id }
         enabled.forEach { entity ->
-            val habit = database.habitDao().getHabitById(entity.habitId)
+            val habit = habitsById[entity.habitId]
             if (habit == null || habit.isArchived || habit.isPaused) {
                 cancelReminder(context, entity.id)
             } else {

@@ -1,7 +1,8 @@
 package `in`.wizhy.wizhabit.feature.calendar
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -34,6 +35,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import `in`.wizhy.wizhabit.core.designsystem.components.BentoCard
 import `in`.wizhy.wizhabit.core.designsystem.components.CalendarDayCell
@@ -53,6 +61,9 @@ import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 
+private val MONTH_TITLE_FORMATTER: DateTimeFormatter = DateTimeFormatter.ofPattern("MMMM yyyy")
+private val SELECTED_DATE_FORMATTER: DateTimeFormatter = DateTimeFormatter.ofPattern("EEE, MMM d, yyyy")
+
 @Composable
 fun CalendarScreen(
     state: CalendarScreenData,
@@ -68,10 +79,10 @@ fun CalendarScreen(
     modifier: Modifier = Modifier,
 ) {
     val monthTitle = remember(state.yearMonth) {
-        state.yearMonth.format(DateTimeFormatter.ofPattern("MMMM yyyy"))
+        state.yearMonth.format(MONTH_TITLE_FORMATTER)
     }
     val selectedDateTitle = remember(state.selectedDate) {
-        state.selectedDate.format(DateTimeFormatter.ofPattern("EEE, MMM d, yyyy"))
+        state.selectedDate.format(SELECTED_DATE_FORMATTER)
     }
     val isCurrentMonth = state.yearMonth == YearMonth.from(state.today)
 
@@ -187,24 +198,72 @@ fun CalendarScreen(
                     )
                 }
                 Spacer(modifier = Modifier.height(WizHabitSpacing.sm))
-                Row(
+                val cellSizeDp = 13.dp
+                val cellGapDp = 4.dp
+                val maxRows = state.yearlyHeatmap.maxOfOrNull { it.size } ?: 7
+                val weekCount = state.yearlyHeatmap.size
+                val canvasWidth = if (weekCount > 0) {
+                    cellSizeDp * weekCount + cellGapDp * (weekCount - 1)
+                } else {
+                    0.dp
+                }
+                val canvasHeight = if (maxRows > 0) {
+                    cellSizeDp * maxRows + cellGapDp * (maxRows - 1)
+                } else {
+                    0.dp
+                }
+                val density = LocalDensity.current
+                val cellSizePx = with(density) { cellSizeDp.toPx() }
+                val cellGapPx = with(density) { cellGapDp.toPx() }
+                val stepPx = cellSizePx + cellGapPx
+                val cornerRadiusPx = with(density) { 10.dp.toPx() }
+                val levelColors = listOf(
+                    WizHabitTheme.colors.heatmapLevel0,
+                    WizHabitTheme.colors.heatmapLevel1,
+                    WizHabitTheme.colors.heatmapLevel2,
+                    WizHabitTheme.colors.heatmapLevel3,
+                    WizHabitTheme.colors.heatmapLevel4,
+                )
+                Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    state.yearlyHeatmap.forEach { week ->
-                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            week.forEach { cell ->
-                                HeatmapCell(
-                                    level = cell.intensityLevel,
-                                    size = 13.dp,
-                                    description = "${cell.date}: ${cell.completedCount} completed",
-                                    modifier = Modifier.clickable {
+                    Canvas(
+                        modifier = Modifier
+                            .size(width = canvasWidth, height = canvasHeight)
+                            .semantics {
+                                contentDescription = "${state.yearMonth.year} activity heatmap, ${state.yearTotalCompletions} check-ins. Tap a cell to view that date."
+                            }
+                            .pointerInput(state.yearlyHeatmap, state.yearMonth.year, stepPx, cellSizePx) {
+                                detectTapGestures { offset ->
+                                    val weekIndex = (offset.x / stepPx).toInt()
+                                    val dayIndex = (offset.y / stepPx).toInt()
+                                    val inCellX = offset.x - weekIndex * stepPx <= cellSizePx
+                                    val inCellY = offset.y - dayIndex * stepPx <= cellSizePx
+                                    if (inCellX && inCellY &&
+                                        weekIndex in state.yearlyHeatmap.indices &&
+                                        dayIndex in state.yearlyHeatmap[weekIndex].indices
+                                    ) {
+                                        val cell = state.yearlyHeatmap[weekIndex][dayIndex]
                                         if (cell.date.year == state.yearMonth.year) {
                                             onSelectDate(cell.date)
                                         }
-                                    },
+                                    }
+                                }
+                            },
+                    ) {
+                        val size = Size(cellSizePx, cellSizePx)
+                        val radius = CornerRadius(cornerRadiusPx, cornerRadiusPx)
+                        state.yearlyHeatmap.forEachIndexed { weekIndex, week ->
+                            val x = weekIndex * stepPx
+                            week.forEachIndexed { dayIndex, cell ->
+                                val y = dayIndex * stepPx
+                                drawRoundRect(
+                                    color = levelColors[cell.intensityLevel.coerceIn(0, 4)],
+                                    topLeft = Offset(x, y),
+                                    size = size,
+                                    cornerRadius = radius,
                                 )
                             }
                         }

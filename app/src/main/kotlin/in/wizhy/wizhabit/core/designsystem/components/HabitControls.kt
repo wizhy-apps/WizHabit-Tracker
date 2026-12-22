@@ -31,7 +31,6 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -199,41 +198,5 @@ fun CategoryPill(
             color = contentColor,
             modifier = Modifier.padding(horizontal = WizHabitSpacing.xs, vertical = 3.dp),
         )
-    }
-}
-
-@Composable
-fun AchievementBadgeChip(
-    title: String,
-    icon: ImageVector,
-    unlocked: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    val bgColor = if (unlocked) WizHabitTheme.colors.primaryContainer else WizHabitTheme.colors.surfaceSubtle
-    val fgColor = if (unlocked) WizHabitTheme.colors.onPrimaryContainer else WizHabitTheme.colors.textMuted
-
-    Surface(
-        modifier = modifier,
-        shape = WizHabitRadius.md,
-        color = bgColor,
-        border = BorderStroke(1.dp, WizHabitTheme.colors.border),
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = WizHabitSpacing.sm, vertical = WizHabitSpacing.xs),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = fgColor,
-                modifier = Modifier.size(18.dp),
-            )
-            Spacer(modifier = Modifier.width(WizHabitSpacing.xs))
-            Text(
-                text = title,
-                style = MaterialTheme.typography.labelMedium,
-                color = fgColor,
-            )
-        }
     }
 }

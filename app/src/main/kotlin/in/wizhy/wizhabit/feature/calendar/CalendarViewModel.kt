@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -32,14 +33,19 @@ class CalendarViewModel(
     private val selectedDate = MutableStateFlow(today)
     private val currentGoalType: StateFlow<DailyGoalType> = preferencesFlow
         .map { it.resolvedDailyGoalType() }
+        .distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.Eagerly, DailyGoalType.AT_LEAST_ONE)
+
+    private val firstDayOfWeekFlow = preferencesFlow
+        .map { it.resolvedFirstDayOfWeek() }
+        .distinctUntilChanged()
 
     val uiState: StateFlow<CalendarScreenData> = combine(
         currentMonth,
         selectedDate,
-        preferencesFlow,
-    ) { ym, date, prefs ->
-        Triple(ym, date, prefs.resolvedFirstDayOfWeek())
+        firstDayOfWeekFlow,
+    ) { ym, date, firstDay ->
+        Triple(ym, date, firstDay)
     }.flatMapLatest { (ym, date, firstDay) ->
         repository.observeCalendarScreenState(
             yearMonth = ym,

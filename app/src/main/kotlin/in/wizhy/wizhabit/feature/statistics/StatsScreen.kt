@@ -22,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -157,9 +158,11 @@ fun StatsScreen(
                 }
                 Spacer(modifier = Modifier.height(WizHabitSpacing.md))
                 if (activeBars.isNotEmpty()) {
+                    val dayLabels = remember(activeBars) { activeBars.map { it.label } }
+                    val completionRatios = remember(activeBars) { activeBars.map { it.completionRatio } }
                     WeeklyBarChartPreview(
-                        dayLabels = activeBars.map { it.label },
-                        completionRatios = activeBars.map { it.completionRatio },
+                        dayLabels = dayLabels,
+                        completionRatios = completionRatios,
                     )
                 }
             }

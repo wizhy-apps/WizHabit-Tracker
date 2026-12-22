@@ -4,6 +4,14 @@ All notable changes to **WizHabit** (`in.wizhy.wizhabit`) are documented in this
 
 ## [Unreleased]
 
+### Phase 3 — Surgical Dead-Code Removal & Performance Optimization (2026-12-23)
+- Removed unused `backup_rules.xml`, `data_extraction_rules.xml`, unused imports (`ButtonsAndOverlays.kt`, `CalendarHeatmapComponents.kt`), and unused composables (`WizHabitConfirmationDialog`, `AchievementBadgeChip`).
+- Restricted packaged resources to English (`androidResources { localeFilters += listOf("en") }`) and ignored `*.zip` in `.gitignore`.
+- Moved heavy `combine` computations in `HabitRepository` onto `Dispatchers.Default` via `.flowOn(...)`.
+- Narrowed `preferencesFlow` emissions with `.map { ... }.distinctUntilChanged()` in `CalendarViewModel`, `StatsViewModel`, and `ProfileViewModel`.
+- Optimized `CalendarScreen` (hoisted `DateTimeFormatter` constants; replaced 53×7 eager heatmap `Box` grid with a single `Canvas` + tap coordinate detection), `ReminderScheduler` (eliminated N+1 `getHabitById` loop), `StatsScreen`, and `CalendarHeatmapComponents` (`remember(...)` chart data).
+- Updated repository URL in `PROJECT_LANDSCAPE.md` to `wizhy-apps/WizHabit-Tracker`.
+
 ### Phase 11 — Production Readiness and Google Play Preparation (2026-11-28)
 - Enabled R8 minification (`isMinifyEnabled = true`), resource shrinking (`isShrinkResources = true`), and `app/proguard-rules.pro` (Room, Kotlinx Serialization, Log stripping) for `release` builds.
 - Configured release signing via git-ignored `keystore.properties` and generated local upload keystore `wizhabit-upload.jks`.
